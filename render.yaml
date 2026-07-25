@@ -1,0 +1,40 @@
+services:
+  # ── FastAPI Backend ───────────────────────────────────────────────────────
+  - type: web
+    name: autonomous-agent-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false          # You'll set this manually in Render dashboard
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: OUTPUT_DIR
+        value: ./outputs
+      - key: MAX_RETRIES
+        value: 3
+      - key: SESSION_TTL_MINUTES
+        value: 60
+      - key: PYTHONUNBUFFERED
+        value: 1
+      - key: PYTHONUTF8
+        value: 1
+    healthCheckPath: /health
+
+  # ── Streamlit UI ──────────────────────────────────────────────────────────
+  - type: web
+    name: autonomous-agent-ui
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-ui.txt
+    startCommand: python -m streamlit run ui.py --server.port $PORT --server.address 0.0.0.0 --server.headless true
+    envVars:
+      - key: API_BASE_URL
+        fromService:
+          name: autonomous-agent-api
+          type: web
+          property: host
+      - key: PYTHONUTF8
+        value: 1
