@@ -8,7 +8,7 @@ from pydantic import Field
 
 class Settings(BaseSettings):
     # LLM Configuration
-    groq_api_key: str = Field(..., env="GROQ_API_KEY")
+    groq_api_key: str = Field(default="", env="GROQ_API_KEY")
     groq_model: str = Field("llama-3.3-70b-versatile", env="GROQ_MODEL")
 
     # Agent Configuration
